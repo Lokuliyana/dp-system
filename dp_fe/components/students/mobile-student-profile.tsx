@@ -132,7 +132,7 @@ export function MobileStudentProfile({
     <div className="flex flex-col min-h-full w-full max-w-full min-w-0 overflow-x-hidden bg-slate-50 pb-6">
       {/* Sticky Student Header */}
       <div className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur-md px-3 py-3">
-        <div className="flex items-center gap-3">
+        <div className="grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-2.5">
           <button
             type="button"
             onClick={onBack}
@@ -196,11 +196,11 @@ export function MobileStudentProfile({
                 <div
                   key={`${c.label}-${c.number}-${idx}`}
                   className={cn(
-                    "flex items-center justify-between gap-2 rounded-xl px-3 py-2.5",
+                    "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl px-3 py-2.5",
                     c.isEmergency ? "bg-rose-50/80 border border-rose-100" : "bg-slate-50"
                   )}
                 >
-                  <div className="min-w-0">
+                  <div className="min-w-0 overflow-hidden">
                     <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
                       {c.label}
                     </p>

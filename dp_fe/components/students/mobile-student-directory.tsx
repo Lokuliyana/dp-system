@@ -4,6 +4,13 @@ import { useState, useMemo, useEffect } from "react";
 import { Search, X, Phone, ChevronRight, Users, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useGrades } from "@/hooks/useGrades";
 import { useStudents } from "@/hooks/useStudents";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -78,63 +85,49 @@ export function MobileStudentDirectory() {
 
   return (
     <div className="flex flex-col min-h-full w-full max-w-full min-w-0 overflow-x-hidden bg-slate-50">
-      {/* Sticky Search & Grade Filter Bar */}
-      <div className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur-md px-3 pt-3 pb-2.5 space-y-2.5">
-        <div className="relative flex items-center">
-          <Search className="h-4 w-4 text-slate-400 absolute left-3.5 pointer-events-none" />
-          <Input
-            type="search"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search name, admission #, or phone..."
-            className="h-11 pl-10 pr-10 rounded-xl bg-slate-100 border-transparent focus:bg-white focus:border-primary text-base"
-            autoFocus
-          />
-          {searchTerm ? (
-            <button
-              type="button"
-              onClick={() => setSearchTerm("")}
-              className="absolute right-2.5 flex h-7 w-7 items-center justify-center rounded-full text-slate-400 hover:bg-slate-200"
-              aria-label="Clear search"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          ) : isFetching ? (
-            <Loader2 className="h-4 w-4 animate-spin text-primary absolute right-3.5" />
-          ) : null}
-        </div>
+      {/* Sticky Search & Grade Filter Bar - zero horizontal scroll */}
+      <div className="sticky top-0 z-20 w-full max-w-full border-b border-slate-200 bg-white/95 backdrop-blur-md px-3 py-2.5">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+          <div className="relative flex items-center min-w-0">
+            <Search className="h-4 w-4 text-slate-400 absolute left-3 pointer-events-none" />
+            <Input
+              type="search"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Name, number, phone..."
+              className="h-11 w-full pl-9 pr-9 rounded-xl bg-slate-100 border-transparent focus:bg-white focus:border-primary text-base"
+              autoFocus
+            />
+            {searchTerm ? (
+              <button
+                type="button"
+                onClick={() => setSearchTerm("")}
+                className="absolute right-2 flex h-7 w-7 items-center justify-center rounded-full text-slate-400 hover:bg-slate-200"
+                aria-label="Clear search"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            ) : isFetching ? (
+              <Loader2 className="h-4 w-4 animate-spin text-primary absolute right-3" />
+            ) : null}
+          </div>
 
-        {/* Grade Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          <button
-            type="button"
-            onClick={() => setSelectedGradeId("")}
-            className={cn(
-              "flex-shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
-              selectedGradeId === ""
-                ? "bg-primary text-white shadow-xs"
-                : "bg-slate-100 text-slate-600"
-            )}
+          <Select
+            value={selectedGradeId || "all"}
+            onValueChange={(val) => setSelectedGradeId(val === "all" ? "" : val)}
           >
-            All Grades
-          </button>
-          {sortedGrades.map((grade) => (
-            <button
-              key={grade.id}
-              type="button"
-              onClick={() =>
-                setSelectedGradeId((prev) => (prev === grade.id ? "" : grade.id))
-              }
-              className={cn(
-                "flex-shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
-                selectedGradeId === grade.id
-                  ? "bg-primary text-white shadow-xs"
-                  : "bg-slate-100 text-slate-600"
-              )}
-            >
-              {grade.nameEn || grade.nameSi}
-            </button>
-          ))}
+            <SelectTrigger className="h-11 w-[112px] rounded-xl bg-slate-100 border-transparent text-xs font-semibold text-slate-700 px-2.5">
+              <SelectValue placeholder="All Grades" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Grades</SelectItem>
+              {sortedGrades.map((grade) => (
+                <SelectItem key={grade.id} value={grade.id}>
+                  {grade.nameEn || grade.nameSi}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
 
@@ -183,7 +176,7 @@ export function MobileStudentDirectory() {
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") setSelectedStudent(student);
                 }}
-                className="flex items-center gap-3 rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs active:scale-[0.99] transition-transform"
+                className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 w-full max-w-full rounded-2xl border border-slate-200/90 bg-white p-3 shadow-2xs active:scale-[0.99] transition-transform"
               >
                 <Avatar className="h-11 w-11 flex-shrink-0 border border-slate-200">
                   <AvatarImage src={student.photoUrl} alt={displayName} />
@@ -193,7 +186,7 @@ export function MobileStudentDirectory() {
                   </AvatarFallback>
                 </Avatar>
 
-                <div className="flex-1 min-w-0">
+                <div className="min-w-0 overflow-hidden">
                   <div className="flex items-center gap-1.5">
                     <p className="text-sm font-bold text-slate-900 truncate">
                       {displayName}
