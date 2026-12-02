@@ -129,7 +129,7 @@ export function MobileStudentProfile({
   ];
 
   return (
-    <div className="flex flex-col min-h-full bg-slate-50 pb-6">
+    <div className="flex flex-col min-h-full w-full max-w-full min-w-0 overflow-x-hidden bg-slate-50 pb-6">
       {/* Sticky Student Header */}
       <div className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur-md px-3 py-3">
         <div className="flex items-center gap-3">

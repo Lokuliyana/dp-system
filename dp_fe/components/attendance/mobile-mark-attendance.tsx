@@ -69,18 +69,18 @@ export function MobileMarkAttendance({
   // Step 1: Grade Selection Grid
   if (!selectedGradeId) {
     return (
-      <div className="flex flex-col min-h-full bg-slate-50 p-3 space-y-4">
-        <div className="flex items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs">
-          <div className="min-w-0">
+      <div className="flex flex-col min-h-full w-full max-w-full min-w-0 overflow-x-hidden bg-slate-50 p-3 space-y-4">
+        <div className="flex items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-2xs">
+          <div className="min-w-0 flex-1">
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
               Attendance Date
             </p>
-            <p className="text-sm font-bold text-slate-900 flex items-center gap-1.5 mt-0.5">
-              <CalendarIcon className="h-4 w-4 text-primary" />
-              {format(date, "EEE, MMM d, yyyy")}
+            <p className="text-sm font-bold text-slate-900 flex items-center gap-1.5 mt-0.5 truncate">
+              <CalendarIcon className="h-4 w-4 flex-shrink-0 text-primary" />
+              <span className="truncate">{format(date, "EEE, MMM d, yyyy")}</span>
             </p>
           </div>
-          <div className="w-36 flex-shrink-0">
+          <div className="w-[140px] flex-shrink-0 overflow-hidden [&>button]:w-full [&>button]:truncate [&>button]:px-2.5 [&>button]:text-xs">
             <DatePicker
               date={date}
               setDate={(d) => d && onDateChange(d)}
@@ -126,7 +126,7 @@ export function MobileMarkAttendance({
 
   // Step 2: Student Marking List for Selected Grade
   return (
-    <div className="flex flex-col min-h-full bg-slate-50">
+    <div className="flex flex-col min-h-full w-full max-w-full min-w-0 overflow-x-hidden bg-slate-50">
       {/* Sticky Grade + Action Bar */}
       <div className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur-md px-3 pt-2.5 pb-2.5 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
@@ -238,11 +238,11 @@ export function MobileMarkAttendance({
                       : "border-slate-200"
                 )}
               >
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 overflow-hidden">
                   <p className="text-sm font-bold text-slate-900 truncate leading-tight">
                     {displayName}
                   </p>
-                  <p className="mt-0.5 text-xs font-mono text-slate-500">
+                  <p className="mt-0.5 text-xs font-mono text-slate-500 truncate">
                     #{student.admissionNumber}
                   </p>
                 </div>

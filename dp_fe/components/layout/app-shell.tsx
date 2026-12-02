@@ -105,7 +105,7 @@ export function AppShell({ children }: AppShellProps) {
       {!isMobile && <MainNavigation />}
 
       {/* Main area */}
-      <SidebarInset className="flex flex-col h-[100dvh] w-full max-w-full overflow-hidden">
+      <SidebarInset className="flex flex-col h-[100dvh] w-full max-w-full min-w-0 overflow-hidden">
         {/* Desktop Header */}
         {!isMobile && (
           <header className="flex h-11 flex-shrink-0 items-center gap-3 border-b border-slate-200/80 bg-white px-3 sticky top-0 z-30">
@@ -123,7 +123,7 @@ export function AppShell({ children }: AppShellProps) {
 
         {/* Scrollable content area — don't mount pages until authenticated to prevent 401 storms */}
         <main className={cn(
-          "flex-1 bg-slate-50 min-h-0 flex flex-col w-full max-w-full",
+          "flex-1 bg-slate-50 min-h-0 min-w-0 flex flex-col w-full max-w-full",
           isMobile ? "overflow-y-auto overflow-x-hidden overscroll-y-contain pb-[65px]" : "overflow-hidden"
         )}>
           {!showLoginModal ? children : null}
