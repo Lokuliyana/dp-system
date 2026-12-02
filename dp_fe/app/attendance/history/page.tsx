@@ -239,9 +239,6 @@ export default function AttendanceHistoryPage() {
                             } else if (status === "absent") {
                               cellContent = <span className="font-bold text-red-600">A</span>;
                               cellClass = "bg-red-50/50";
-                            } else if (status === "late") {
-                              cellContent = <span className="font-bold text-yellow-600">L</span>;
-                              cellClass = "bg-yellow-50/50";
                             }
 
                             return (

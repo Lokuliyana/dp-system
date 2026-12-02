@@ -54,7 +54,10 @@ export default function UniversalStudentListPage() {
   const updateStudentMutation = useUpdateStudent();
 
   const handleViewStudent = (student: Student) => {
-    router.push(`/students/${student.gradeId}/${student.id}`);
+    const gId = typeof student.gradeId === "object" && student.gradeId !== null
+      ? (student.gradeId as any)._id || (student.gradeId as any).id
+      : student.gradeId;
+    router.push(`/students/${gId}/${student.id}`);
   };
 
   const handleEditStudent = (student: any) => {
@@ -149,7 +152,7 @@ export default function UniversalStudentListPage() {
         <StudentListView
 
           students={students.map(s => ({
-            id: s.id,
+            id: s.id || (s as any)._id,
             gradeId: s.gradeId && typeof s.gradeId === 'object' ? (s.gradeId as any)._id || (s.gradeId as any).id : s.gradeId,
             admissionNumber: s.admissionNumber || "",
             firstName: s.firstNameSi || s.firstNameEn || "",
@@ -173,7 +176,14 @@ export default function UniversalStudentListPage() {
           }))}
           showGradeColumn={true}
           onSelectStudent={(s: any) => handleViewStudent(s)}
+          onHoverStudent={(s: any) => {
+            const gId = typeof s.gradeId === "object" && s.gradeId !== null ? s.gradeId._id || s.gradeId.id : s.gradeId;
+            if (gId) router.prefetch(`/students/${gId}/${s.id}`);
+          }}
           onEditStudent={(s: any) => handleEditStudent(s)}
+          onQuickUpdateStudent={(studentId, payload) =>
+            updateStudentMutation.mutateAsync({ id: studentId, payload })
+          }
           totalItems={total}
           currentPage={page}
           onPageChange={setPage}

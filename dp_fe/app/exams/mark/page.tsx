@@ -28,13 +28,21 @@ import Link from "next/link";
 
 function MarkExamContent() {
   const searchParams = useSearchParams();
-  const examId = searchParams.get("examId") || "";
+  const initialExamId = searchParams.get("examId") || "";
   
+  const [selectedExamId, setSelectedExamId] = useState<string>(initialExamId);
   const [selectedGradeId, setSelectedGradeId] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState("");
   const { toast } = useToast();
 
-  const { data: exams = [] } = useExamsList();
+  useEffect(() => {
+    if (initialExamId) {
+      setSelectedExamId(initialExamId);
+    }
+  }, [initialExamId]);
+
+  const examId = selectedExamId;
+  const { data: exams = [], isLoading: isLoadingExams } = useExamsList();
   const selectedExam = exams.find((e: any) => (e.id || e._id) === examId);
   const { data: grades = [] } = useGrades();
 
@@ -42,8 +50,16 @@ function MarkExamContent() {
   const examGrades = useMemo(() => {
     if (!selectedExam) return [];
     const ids = selectedExam.gradeIds.map((g: any) => (typeof g === 'string' ? g : (g.id || g._id)));
-    return grades.filter(g => ids.includes(g.id));
+    return grades
+      .filter(g => ids.includes(g.id))
+      .sort((a, b) => (a.level ?? 0) - (b.level ?? 0));
   }, [selectedExam, grades]);
+
+  // Reset grade and local marks when exam changes
+  useEffect(() => {
+    setSelectedGradeId("");
+    setLocalMarks({});
+  }, [examId]);
 
   // Set default grade if only one exists
   useEffect(() => {
@@ -120,74 +136,178 @@ function MarkExamContent() {
     });
   };
 
-  if (!selectedExam && !isLoadingMarks) {
-    return (
-      <LayoutController showMainMenu showHorizontalToolbar>
-        <div className="p-8 text-center">
-          <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
-          <h2 className="text-xl font-bold">Exam Not Found</h2>
-          <Button asChild className="mt-4">
-            <Link href="/exams">Back to Exams</Link>
-          </Button>
-        </div>
-      </LayoutController>
-    );
-  }
-
   return (
     <LayoutController showMainMenu showHorizontalToolbar>
       <ExamsMenu />
       <DynamicPageHeader
-        title={selectedExam ? `${selectedExam.nameSi} / ${selectedExam.nameEn}` : "Enter Marks"}
-        subtitle={`Recording results for ${selectedExam?.nameEn}`}
+        title={selectedExam ? `${selectedExam.nameSi || selectedExam.nameEn}` : "Enter Exam Marks"}
+        subtitle={selectedExam ? `Recording results for ${selectedExam.nameEn}` : "Select an exam paper and grade"}
         icon={FileText}
-        actions={[
-          {
-            type: "select",
-            props: {
-              label: "Grade",
-              value: selectedGradeId,
-              onValueChange: setSelectedGradeId,
-              options: examGrades.map(g => ({ label: g.nameEn, value: g.id })),
-              placeholder: "Select Grade",
-            },
-          },
-          {
-            type: "search",
-            props: {
-              value: searchQuery,
-              onChange: setSearchQuery,
-              placeholder: "Search students...",
-            },
-          },
-          {
-            type: "button",
-            props: {
-              variant: "default",
-              icon: Save,
-              children: "Save All Marks",
-              onClick: handleSave,
-              disabled: updateMarksMutation.isPending,
-            },
-          },
-        ]}
+        actions={
+          selectedGradeId
+            ? [
+                {
+                  type: "button",
+                  props: {
+                    variant: "default",
+                    icon: Save,
+                    children: updateMarksMutation.isPending ? "Saving..." : "Save All Marks",
+                    onClick: handleSave,
+                    disabled: updateMarksMutation.isPending,
+                  },
+                },
+              ]
+            : []
+        }
       />
 
-
-
       <div className="p-4 md:p-6 space-y-6 max-w-5xl mx-auto">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center justify-between gap-4">
           <Button asChild variant="ghost" size="sm" className="text-slate-500">
             <Link href="/exams">
               <ArrowLeft className="h-4 w-4 mr-2" />
-              Back
+              Back to Exams
             </Link>
           </Button>
         </div>
 
+        {/* Prominent Inline Controls Bar */}
+        <Card className="border-slate-200/80 shadow-sm">
+          <CardContent className="p-4 flex flex-col md:flex-row md:items-end gap-4">
+            <div className="flex-1 min-w-[220px] space-y-1.5">
+              <label className="text-xs font-semibold text-slate-600">Exam Paper</label>
+              <Select value={selectedExamId} onValueChange={setSelectedExamId}>
+                <SelectTrigger className="h-10 bg-white">
+                  <SelectValue placeholder={isLoadingExams ? "Loading exams..." : "Choose an exam paper..."} />
+                </SelectTrigger>
+                <SelectContent>
+                  {exams.map((e: any) => {
+                    const id = e.id || e._id;
+                    return (
+                      <SelectItem key={id} value={id}>
+                        {e.nameSi ? `${e.nameSi} (${e.nameEn})` : e.nameEn}
+                      </SelectItem>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
+            </div>
 
+            {selectedExam && (
+              <div className="flex-1 min-w-[180px] space-y-1.5">
+                <label className="text-xs font-semibold text-slate-600">Grade</label>
+                <Select value={selectedGradeId} onValueChange={setSelectedGradeId}>
+                  <SelectTrigger className="h-10 bg-white">
+                    <SelectValue placeholder="Choose a grade..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {examGrades.map((g) => (
+                      <SelectItem key={g.id} value={g.id}>
+                        {g.nameSi ? `${g.nameSi} (${g.nameEn})` : g.nameEn}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
 
-        {selectedGradeId && (
+            {selectedGradeId && (
+              <div className="flex-1 min-w-[200px] space-y-1.5">
+                <label className="text-xs font-semibold text-slate-600">Search Student</label>
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <Input
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Name or admission no..."
+                    className="pl-9 h-10 bg-white"
+                  />
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Step A: No Exam selected -> show clickable Exam Cards */}
+        {!selectedExam ? (
+          isLoadingExams ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="h-28 animate-pulse bg-slate-100 rounded-xl" />
+              ))}
+            </div>
+          ) : exams.length === 0 ? (
+            <div className="text-center py-12 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+              <FileText className="h-10 w-10 text-slate-300 mx-auto mb-3" />
+              <h3 className="text-base font-semibold text-slate-800">No Exam Papers Found</h3>
+              <p className="text-sm text-slate-500 mt-1">Create an exam paper first before entering marks.</p>
+              <Button asChild className="mt-4" variant="outline">
+                <Link href="/exams">Go to Exams</Link>
+              </Button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <div>
+                <h2 className="text-base font-semibold text-slate-800">Select an Exam Paper</h2>
+                <p className="text-sm text-slate-500">Click an exam paper below to start entering student marks.</p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                {exams.map((exam: any) => {
+                  const id = exam.id || exam._id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setSelectedExamId(id)}
+                      className="text-left p-4 rounded-xl border border-slate-200 bg-white hover:border-primary hover:shadow-md transition-all group"
+                    >
+                      <Badge variant="outline" className="text-[10px] uppercase mb-2">
+                        {exam.type}
+                      </Badge>
+                      <h3 className="font-bold text-slate-900 group-hover:text-primary transition-colors">
+                        {exam.nameSi || exam.nameEn}
+                      </h3>
+                      {exam.nameSi && (
+                        <p className="text-xs text-slate-500 mt-0.5">{exam.nameEn}</p>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )
+        ) : !selectedGradeId ? (
+          /* Step B: Exam selected, no Grade selected -> show clickable Grade Cards */
+          <div className="space-y-3">
+            <div>
+              <h2 className="text-base font-semibold text-slate-800">Select a Grade</h2>
+              <p className="text-sm text-slate-500">Choose which grade you want to enter marks for.</p>
+            </div>
+            {examGrades.length === 0 ? (
+              <div className="text-center py-10 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                <p className="text-sm text-slate-500">No grades are assigned to this exam paper.</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                {examGrades.map((g) => (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() => setSelectedGradeId(g.id)}
+                    className="text-left p-4 rounded-xl border border-slate-200 bg-white hover:border-primary hover:shadow-md transition-all group"
+                  >
+                    <span className="font-bold text-slate-900 group-hover:text-primary transition-colors block">
+                      {g.nameSi || g.nameEn}
+                    </span>
+                    {g.nameSi && (
+                      <span className="text-xs text-slate-500 mt-1 block">{g.nameEn}</span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold text-slate-800">
@@ -219,15 +339,41 @@ function MarkExamContent() {
                     <tr className="bg-slate-50 border-b border-slate-100">
                       <th className="px-4 py-3 text-left font-bold text-slate-600">Student</th>
                       <th className="px-4 py-3 text-center font-bold text-slate-600 w-24">Presence</th>
-                      <th className="px-4 py-3 text-center font-bold text-slate-600 w-32">Mark</th>
+                      <th className="px-4 py-3 text-center font-bold text-slate-600 w-36">
+                        Mark <span className="block text-[10px] font-normal text-slate-400">Enter / ↑ ↓ to move</span>
+                      </th>
                       <th className="px-4 py-3 text-center font-bold text-slate-600">Status</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-50">
-                    {filteredStudents.map((entry: any) => {
+                    {filteredStudents.map((entry: any, rowIndex: number) => {
                       const studentId = entry.student.id || entry.student._id;
                       const localData = localMarks[studentId] || { mark: "", isPresent: true };
                       const isMarked = entry.markId !== null;
+
+                      const handleMarkKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+                        if (e.key === "Enter" || e.key === "ArrowDown") {
+                          e.preventDefault();
+                          for (let next = rowIndex + 1; next < filteredStudents.length; next++) {
+                            const el = document.querySelector<HTMLInputElement>(`input[data-mark-row="${next}"]:not(:disabled)`);
+                            if (el) {
+                              el.focus();
+                              el.select();
+                              break;
+                            }
+                          }
+                        } else if (e.key === "ArrowUp") {
+                          e.preventDefault();
+                          for (let prev = rowIndex - 1; prev >= 0; prev--) {
+                            const el = document.querySelector<HTMLInputElement>(`input[data-mark-row="${prev}"]:not(:disabled)`);
+                            if (el) {
+                              el.focus();
+                              el.select();
+                              break;
+                            }
+                          }
+                        }
+                      };
 
                       return (
                         <tr key={studentId} className={cn(
@@ -256,6 +402,7 @@ function MarkExamContent() {
                           <td className="px-4 py-3 text-center">
                             <Input
                               type="number"
+                              data-mark-row={rowIndex}
                               disabled={!localData.isPresent}
                               className={cn(
                                 "h-9 w-24 mx-auto text-center font-bold bg-slate-50 border-none focus-visible:ring-indigo-500",
@@ -263,6 +410,7 @@ function MarkExamContent() {
                               )}
                               value={localData.mark}
                               onChange={(e) => handleMarkChange(studentId, e.target.value)}
+                              onKeyDown={handleMarkKeyDown}
                               placeholder="0-100"
                             />
                           </td>

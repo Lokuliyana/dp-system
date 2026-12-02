@@ -37,6 +37,10 @@ const authGuard = (...requiredPermissions) => {
        return next(new ApiError(401, 'Unauthorized'));
     }
 
+    if (req.user.isPublicAccess) {
+      return next();
+    }
+
     // Combine permissions: User permissions + Role permissions
     const rolePermissions = req.user.roleId?.permissions || [];
     const userPermissions = req.user.permissions || [];

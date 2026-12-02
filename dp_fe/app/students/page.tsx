@@ -34,8 +34,11 @@ import {
 import { StudentsMenu } from "@/components/students/students-menu";
 import { ExportButton } from "@/components/reusable";
 import { PermissionGuard } from "@/components/auth/permission-guard";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { MobileStudentDirectory } from "@/components/students/mobile-student-directory";
 
 export default function StudentsPage() {
+  const isMobile = useIsMobile();
   const router = useRouter();
   
   // Data Fetching
@@ -163,6 +166,10 @@ export default function StudentsPage() {
       });
     }
   };
+
+  if (isMobile) {
+    return <MobileStudentDirectory />;
+  }
 
   if (isLoadingGrades || isLoadingSections) {
     return (

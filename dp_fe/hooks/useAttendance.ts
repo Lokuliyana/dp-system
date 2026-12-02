@@ -6,7 +6,7 @@ export function useAttendanceByDate(date: string, gradeId?: string) {
   return useQuery({
     queryKey: qk.attendance.byDate(date, gradeId),
     queryFn: () => attendanceService.listByDate(date, gradeId),
-    enabled: !!date,
+    enabled: !!date && !!gradeId,
   })
 }
 
@@ -22,7 +22,11 @@ export function useMarkAttendance(date: string, gradeId?: string) {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: attendanceService.mark,
-    onSuccess: () => {
+    onSuccess: (created) => {
+      qc.setQueryData(qk.attendance.byDate(date, gradeId), (old: any[] = []) => {
+        const filtered = old.filter((a) => a.studentId !== created.studentId)
+        return [...filtered, created]
+      })
       qc.invalidateQueries({ queryKey: qk.attendance.byDate(date, gradeId) })
     },
   })
@@ -31,9 +35,13 @@ export function useMarkAttendance(date: string, gradeId?: string) {
 export function useUpdateAttendance(date: string, gradeId?: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, status }: { id: string; status: "present" | "absent" | "late" }) =>
+    mutationFn: ({ id, status }: { id: string; status: "present" | "absent" }) =>
       attendanceService.update(id, status),
-    onSuccess: () => {
+    onSuccess: (updated) => {
+      const updatedId = updated.id || (updated as any)._id
+      qc.setQueryData(qk.attendance.byDate(date, gradeId), (old: any[] = []) =>
+        old.map((a) => ((a.id || a._id) === updatedId ? updated : a))
+      )
       qc.invalidateQueries({ queryKey: qk.attendance.byDate(date, gradeId) })
     },
   })
@@ -43,7 +51,10 @@ export function useDeleteAttendance(date: string, gradeId?: string) {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (id: string) => attendanceService.remove(id),
-    onSuccess: () => {
+    onSuccess: (_res, deletedId) => {
+      qc.setQueryData(qk.attendance.byDate(date, gradeId), (old: any[] = []) =>
+        old.filter((a) => (a.id || a._id) !== deletedId)
+      )
       qc.invalidateQueries({ queryKey: qk.attendance.byDate(date, gradeId) })
     },
   })

@@ -184,7 +184,7 @@ export type Attendance = BaseDoc & {
   studentId: Id;
   gradeId: Id;
   date: string; // Sunday date (ISO)
-  status: "present" | "absent" | "late";
+  status: "present" | "absent";
   isPresent?: boolean; // Legacy/Derived
   year?: number;
   riskStage?: AttendanceRiskStage; // derived by backend

@@ -72,12 +72,12 @@ export function AttendanceTab({ data }: AttendanceTabProps) {
       {/* 2. High-Density Attendance Ledger */}
       <Card className="border-none shadow-none ring-1 ring-slate-100 bg-white overflow-hidden rounded-xl">
         <CardHeader className="bg-slate-50/50 border-b border-slate-100 py-3 px-5 flex flex-row items-center justify-between">
-          <CardTitle className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 flex items-center gap-2">
-            <Monitor className="h-3.5 w-3.5" /> High-Density Attendance Log
+          <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-2">
+            <Monitor className="h-3.5 w-3.5" /> Attendance History
           </CardTitle>
           <div className="flex items-center gap-3">
-             <Badge className="bg-white border-slate-200 text-slate-400 font-bold h-5 px-2 text-[8px] uppercase tracking-widest">
-               {attendanceRecords.length} Records Detected
+             <Badge className="bg-white border-slate-200 text-slate-500 font-semibold h-5 px-2 text-[10px]">
+               {attendanceRecords.length} Records
              </Badge>
           </div>
         </CardHeader>

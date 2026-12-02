@@ -86,12 +86,12 @@ export function NotesTab({ notes, onAddNote, onDeleteNote }: NotesTabProps) {
                    </Select>
                 </div>
                 <div className="md:col-span-3 space-y-2">
-                   <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Contextual Payload</label>
+                   <label className="text-xs font-semibold text-slate-600">Note</label>
                    <div className="relative">
                       <textarea
                         value={formData.content}
                         onChange={(e) => setFormData((p) => ({ ...p, content: e.target.value }))}
-                        placeholder="Log significant observations or updates here..."
+                        placeholder="Write observations or updates about this student..."
                         className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[100px] transition-all resize-none"
                       />
                    </div>
@@ -104,7 +104,7 @@ export function NotesTab({ notes, onAddNote, onDeleteNote }: NotesTabProps) {
                    className="h-10 px-8 gap-2 bg-primary hover:bg-primary/90 rounded-xl font-bold shadow-lg shadow-primary/10"
                    disabled={!formData.content.trim()}
                 >
-                  <Plus className="h-4 w-4" /> Securely Log Note
+                  <Plus className="h-4 w-4" /> Save Note
                 </Button>
              </div>
           </div>
@@ -205,10 +205,10 @@ export function NotesTab({ notes, onAddNote, onDeleteNote }: NotesTabProps) {
       )}
 
       {notes.length === 0 && (
-         <div className="py-24 text-center border-2 border-dashed border-slate-100 rounded-[3rem] bg-slate-50/20">
-            <MessageSquare className="h-12 w-12 mx-auto text-slate-200 mb-4" />
-            <h4 className="text-sm font-black text-slate-400 uppercase tracking-widest">Digital Ledger Empty</h4>
-            <p className="text-xs text-slate-300 mt-2 max-w-xs mx-auto italic">No internal observations or official notes have been recorded for this student journey yet.</p>
+         <div className="py-16 text-center border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/40">
+            <MessageSquare className="h-10 w-10 mx-auto text-slate-300 mb-3" />
+            <h4 className="text-sm font-semibold text-slate-600">No Notes Yet</h4>
+            <p className="text-xs text-slate-400 mt-1 max-w-xs mx-auto">No notes or observations have been recorded for this student yet.</p>
          </div>
       )}
     </div>

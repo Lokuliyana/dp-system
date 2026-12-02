@@ -10,6 +10,7 @@ import { MainNavigation, MobileBottomNav, MobileHeader } from "@/components/layo
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { useCurrentUser } from "@/hooks/useAuth"
+import { useQueryClient } from "@tanstack/react-query"
 import { Loader2 } from "lucide-react"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
@@ -25,22 +26,50 @@ export function AppShell({ children }: AppShellProps) {
   const isMobile = useIsMobile();
   const pathname = usePathname();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [showLoginModal, setShowLoginModal] = useState(false);
 
   const { data: user, isLoading: isUserLoading, isError, refetch } = useCurrentUser();
+
+  const isSmallScreen =
+    isMobile || (typeof window !== "undefined" && window.innerWidth < 768);
+
+  const isNoLoginRoute =
+    pathname === "/login" ||
+    (isSmallScreen &&
+      (pathname === "/" ||
+        pathname === "/dashboard" ||
+        pathname === "/analytics" ||
+        pathname === "/students" ||
+        pathname.startsWith("/students/") ||
+        pathname === "/attendance/mark"));
+
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      if (!isNoLoginRoute) {
+        setShowLoginModal(true);
+        setIsCheckingAuth(false);
+      }
+    };
+    window.addEventListener("auth:unauthorized", handleUnauthorized);
+    return () => window.removeEventListener("auth:unauthorized", handleUnauthorized);
+  }, [isNoLoginRoute]);
 
   useEffect(() => {
     const isLoginPage = pathname === "/login";
     const token = typeof window !== "undefined" ? localStorage.getItem("accessToken") : null;
 
     if (!isLoginPage) {
-      if (!token) {
+      if (isNoLoginRoute && !token) {
+        setShowLoginModal(false);
+        setIsCheckingAuth(false);
+      } else if (!token) {
         setShowLoginModal(true);
         setIsCheckingAuth(false);
       } else if (isError) {
         localStorage.clear();
-        setShowLoginModal(true);
+        setShowLoginModal(!isNoLoginRoute);
         setIsCheckingAuth(false);
       } else if (!isUserLoading && user) {
         setIsCheckingAuth(false);
@@ -50,11 +79,12 @@ export function AppShell({ children }: AppShellProps) {
       setIsCheckingAuth(false);
       setShowLoginModal(false);
     }
-  }, [pathname, user, isUserLoading, isError]);
+  }, [pathname, user, isUserLoading, isError, isNoLoginRoute]);
 
-  if (pathname !== "/login" && (isUserLoading || isCheckingAuth)) {
+  const hasToken = typeof window !== "undefined" && !!localStorage.getItem("accessToken");
+  if (pathname !== "/login" && (!isNoLoginRoute || hasToken) && (isUserLoading || isCheckingAuth)) {
     return (
-      <div className="flex h-screen w-full items-center justify-center bg-slate-50">
+      <div className="flex h-[100dvh] w-full items-center justify-center bg-slate-50">
         <div className="flex flex-col items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
             <Loader2 className="h-5 w-5 animate-spin text-primary" />
@@ -75,7 +105,7 @@ export function AppShell({ children }: AppShellProps) {
       {!isMobile && <MainNavigation />}
 
       {/* Main area */}
-      <SidebarInset className="flex flex-col h-screen overflow-hidden">
+      <SidebarInset className="flex flex-col h-[100dvh] w-full max-w-full overflow-hidden">
         {/* Desktop Header */}
         {!isMobile && (
           <header className="flex h-11 flex-shrink-0 items-center gap-3 border-b border-slate-200/80 bg-white px-3 sticky top-0 z-30">
@@ -91,12 +121,12 @@ export function AppShell({ children }: AppShellProps) {
         {/* Mobile Header */}
         {isMobile && <MobileHeader />}
 
-        {/* Scrollable content area */}
+        {/* Scrollable content area — don't mount pages until authenticated to prevent 401 storms */}
         <main className={cn(
-          "flex-1 bg-slate-50 min-h-0 flex flex-col",
-          isMobile ? "overflow-auto pb-[65px]" : "overflow-hidden"
+          "flex-1 bg-slate-50 min-h-0 flex flex-col w-full max-w-full",
+          isMobile ? "overflow-y-auto overflow-x-hidden overscroll-y-contain pb-[65px]" : "overflow-hidden"
         )}>
-          {children}
+          {!showLoginModal ? children : null}
         </main>
 
         {/* Mobile Bottom Navigation */}
@@ -107,7 +137,11 @@ export function AppShell({ children }: AppShellProps) {
         isOpen={showLoginModal}
         onSuccess={() => {
           setShowLoginModal(false);
+          queryClient.invalidateQueries();
           refetch();
+          if (pathname === "/" || pathname === "/login") {
+            router.replace("/dashboard");
+          }
         }}
       />
     </SidebarProvider>

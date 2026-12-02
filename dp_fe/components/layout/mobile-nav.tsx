@@ -9,6 +9,8 @@ import {
   Home,
   Users,
   Calendar,
+  CalendarCheck,
+  Search,
   LayoutGrid,
   Trophy,
   Crown,
@@ -18,7 +20,7 @@ import {
   ShieldCheck,
   FileText,
   Settings,
-  Bell,
+  ChevronLeft,
   ChevronRight,
   X,
 } from "lucide-react";
@@ -34,9 +36,9 @@ import { UserNav } from "@/components/layout/user-nav";
 
 const BOTTOM_NAV_ITEMS = [
   { id: "dashboard", label: "Home", href: "/dashboard", icon: Home },
-  { id: "students", label: "Students", href: "/students", icon: Users },
-  { id: "house-meets", label: "House Meets", href: "/house-meets", icon: Trophy },
-  { id: "staff", label: "Staff", href: "/staff", icon: Users2 },
+  { id: "attendance", label: "Attendance", href: "/attendance/mark", icon: CalendarCheck },
+  { id: "students", label: "Search", href: "/students", icon: Search },
+  { id: "reports", label: "Reports", href: "/analytics", icon: BarChart3 },
 ];
 
 const ALL_NAV_GROUPS = [
@@ -213,25 +215,46 @@ export function MobileBottomNav() {
 }
 
 export function MobileHeader() {
+  const pathname = usePathname();
+  const isHome = pathname === "/" || pathname === "/dashboard";
+
   return (
-    <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur-md md:hidden shadow-[0_1px_0_0_rgba(0,0,0,0.04)]">
-      <Link href="/dashboard" className="flex items-center gap-2.5 active:opacity-70 transition-opacity">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg overflow-hidden ring-1 ring-slate-200 shadow-sm">
-          <Image src="/logo.png" alt="Sri Ananda" width={32} height={32} className="h-full w-full object-cover" />
-        </div>
-        <div className="flex flex-col leading-none">
+    <header className="sticky top-0 z-40 flex min-h-14 pt-safe items-center justify-between border-b border-slate-200/80 bg-white/95 px-3 backdrop-blur-md md:hidden shadow-[0_1px_0_0_rgba(0,0,0,0.04)]">
+      <div className="flex items-center gap-2">
+        {!isHome ? (
+          <Link
+            href="/dashboard"
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-700 active:scale-95 transition-transform"
+            aria-label="Back to home"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </Link>
+        ) : (
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg overflow-hidden ring-1 ring-slate-200 shadow-sm">
+            <Image src="/logo.png" alt="Sri Ananda" width={32} height={32} className="h-full w-full object-cover" />
+          </div>
+        )}
+        <Link href="/dashboard" className="flex flex-col leading-none active:opacity-70 transition-opacity">
           <span className="text-sm font-black tracking-tight text-slate-900">SRI ANANDA</span>
-          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em]">Admin Console</span>
-        </div>
-      </Link>
-      <div className="flex items-center gap-1">
-        <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full text-slate-500 relative">
-          <Bell className="h-[18px] w-[18px]" />
-          <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-red-500 ring-1 ring-white" />
-        </Button>
-        <div className="ml-1">
-          <UserNav />
-        </div>
+          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.15em]">
+            {isHome ? "Mobile Console" : "Tap back for home"}
+          </span>
+        </Link>
+      </div>
+      <div className="flex items-center gap-1.5">
+        <Link
+          href="/analytics"
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-semibold transition-all active:scale-95",
+            pathname.startsWith("/analytics")
+              ? "bg-primary text-white shadow-sm"
+              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+          )}
+        >
+          <BarChart3 className="h-3.5 w-3.5" />
+          <span>Reports</span>
+        </Link>
+        <UserNav />
       </div>
     </header>
   );

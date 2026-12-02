@@ -7,7 +7,8 @@ import { Button } from "@/components/ui"
 import { Input } from "@/components/ui"
 import { Badge } from "@/components/ui"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui"
-import { ChevronLeft, ChevronRight, Search, Mail, Phone, Calendar, MoreVertical, Eye, Edit } from "lucide-react"
+import { ChevronLeft, ChevronRight, Search, Mail, Phone, Calendar, MoreVertical, Eye, Edit, Table2, Save, X } from "lucide-react"
+import { toast } from "sonner"
 import { format } from "date-fns"
 import {
   DropdownMenu,
@@ -21,7 +22,9 @@ interface StudentListViewProps {
   students: Student[]
   gradeId?: string
   onSelectStudent?: (student: Student) => void
+  onHoverStudent?: (student: Student) => void
   onEditStudent?: (student: Student) => void
+  onQuickUpdateStudent?: (studentId: string, payload: Record<string, any>) => Promise<any>
   selectedStudentId?: string
   showGradeColumn?: boolean
   // Server-side pagination props
@@ -46,7 +49,9 @@ export function StudentListView({
   students, 
   gradeId, 
   onSelectStudent, 
+  onHoverStudent,
   onEditStudent,
+  onQuickUpdateStudent,
   selectedStudentId,
   showGradeColumn = false,
   totalItems,
@@ -69,6 +74,35 @@ export function StudentListView({
   const [internalSexFilter, setSexFilter] = useState<string>("all")
   const [internalGradeFilter, setGradeFilter] = useState<string>("all")
   const [internalPage, setInternalPage] = useState(1)
+  const [isQuickEditMode, setIsQuickEditMode] = useState(false)
+  const [editedRows, setEditedRows] = useState<Record<string, { phoneNum?: string; status?: string; nameWithInitialsSi?: string }>>({})
+  const [isSavingQuickEdits, setIsSavingQuickEdits] = useState(false)
+
+  const handleFieldEdit = (studentId: string, field: "phoneNum" | "status" | "nameWithInitialsSi", value: string) => {
+    setEditedRows(prev => ({
+      ...prev,
+      [studentId]: { ...prev[studentId], [field]: value },
+    }))
+  }
+
+  const handleSaveQuickEdits = async () => {
+    if (!onQuickUpdateStudent) return
+    const entries = Object.entries(editedRows)
+    if (entries.length === 0) return
+    setIsSavingQuickEdits(true)
+    try {
+      await Promise.all(
+        entries.map(([studentId, payload]) => onQuickUpdateStudent(studentId, payload))
+      )
+      toast.success(`Updated ${entries.length} student${entries.length > 1 ? "s" : ""}`)
+      setEditedRows({})
+      setIsQuickEditMode(false)
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to save some changes")
+    } finally {
+      setIsSavingQuickEdits(false)
+    }
+  }
 
   const searchTerm = externalSearchTerm !== undefined ? externalSearchTerm : internalSearchTerm;
   const statusFilter = externalStatusFilter !== undefined ? externalStatusFilter : internalStatusFilter;
@@ -269,6 +303,46 @@ export function StudentListView({
         </Card>
       )}
 
+      {/* Quick Edit / Spreadsheet Mode Bar */}
+      {onQuickUpdateStudent && (
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-4 py-2.5">
+          <div className="flex items-center gap-2 text-xs text-slate-600">
+            <Table2 className="h-4 w-4 text-slate-500" />
+            {isQuickEditMode ? (
+              <span className="font-medium text-indigo-700">
+                Quick Edit Mode active — edit phone numbers, names, or status directly in the table.
+              </span>
+            ) : (
+              <span>Click a row to open full profile, or switch to Quick Edit to update rows inline.</span>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            {isQuickEditMode && Object.keys(editedRows).length > 0 && (
+              <Button
+                size="sm"
+                onClick={handleSaveQuickEdits}
+                disabled={isSavingQuickEdits}
+                className="bg-emerald-600 hover:bg-emerald-700 text-white h-8 gap-1.5"
+              >
+                <Save className="h-3.5 w-3.5" />
+                {isSavingQuickEdits ? "Saving..." : `Save ${Object.keys(editedRows).length} Change${Object.keys(editedRows).length > 1 ? "s" : ""}`}
+              </Button>
+            )}
+            <Button
+              size="sm"
+              variant={isQuickEditMode ? "outline" : "secondary"}
+              className="h-8 gap-1.5"
+              onClick={() => {
+                if (isQuickEditMode) setEditedRows({})
+                setIsQuickEditMode(!isQuickEditMode)
+              }}
+            >
+              {isQuickEditMode ? <><X className="h-3.5 w-3.5" /> Exit Quick Edit</> : <><Table2 className="h-3.5 w-3.5" /> Quick Edit Mode</>}
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Student List */}
       <Card>
         <CardContent className="p-0">
@@ -283,27 +357,48 @@ export function StudentListView({
                     <th className="px-6 py-3 text-left text-sm font-semibold text-slate-900 whitespace-nowrap">Grade</th>
                   )}
                   <th className="px-6 py-3 text-left text-sm font-semibold text-slate-900 whitespace-nowrap">Phone</th>
+                  {isQuickEditMode && (
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-slate-900 whitespace-nowrap">Status</th>
+                  )}
                   <th className="px-6 py-3 text-left text-sm font-semibold text-slate-900 whitespace-nowrap">DOB</th>
                   <th className="px-6 py-3 text-right text-sm font-semibold text-slate-900 whitespace-nowrap">Action</th>
                 </tr>
               </thead>
               <tbody>
-                {displayStudents.map((student) => (
+                {displayStudents.map((student) => {
+                  const rowEdits = editedRows[student.id];
+                  const isDirty = !!rowEdits;
+                  return (
                   <tr
                     key={student.id}
-                    className={`border-b border-slate-200 transition-colors cursor-pointer ${
-                      selectedStudentId === student.id 
-                        ? "bg-blue-50 hover:bg-blue-100" 
-                        : student.status === "inactive" 
-                          ? "bg-red-50 hover:bg-red-100" 
-                          : "hover:bg-slate-50"
+                    className={`border-b border-slate-200 transition-colors ${
+                      isQuickEditMode ? "" : "cursor-pointer"
+                    } ${
+                      isDirty
+                        ? "bg-amber-50/60"
+                        : selectedStudentId === student.id 
+                          ? "bg-blue-50 hover:bg-blue-100" 
+                          : student.status === "inactive" 
+                            ? "bg-red-50 hover:bg-red-100" 
+                            : "hover:bg-slate-50"
                     }`}
-                    onClick={() => onSelectStudent?.(student)}
+                    onMouseEnter={() => onHoverStudent?.(student)}
+                    onClick={() => {
+                      if (!isQuickEditMode) onSelectStudent?.(student)
+                    }}
                   >
                     <td className="px-6 py-4 text-sm font-medium text-slate-900 w-32 whitespace-nowrap">{student.admissionNumber}</td>
                     <td className="px-6 py-4 text-sm text-slate-600 w-24">{(student as any).admissionYear || "-"}</td>
                     <td className="px-6 py-4 text-sm text-slate-900 font-medium whitespace-nowrap">
-                      {student.nameWithInitialsSi || student.fullNameEn}
+                      {isQuickEditMode ? (
+                        <Input
+                          className="h-8 min-w-[200px] bg-white"
+                          value={rowEdits?.nameWithInitialsSi ?? (student.nameWithInitialsSi || student.fullNameEn || "")}
+                          onChange={(e) => handleFieldEdit(student.id, "nameWithInitialsSi", e.target.value)}
+                        />
+                      ) : (
+                        student.nameWithInitialsSi || student.fullNameEn
+                      )}
                     </td>
                     {showGradeColumn && (
                       <td className="px-6 py-4 text-sm text-slate-600 whitespace-nowrap">
@@ -313,11 +408,36 @@ export function StudentListView({
                       </td>
                     )}
                     <td className="px-6 py-4 text-sm text-slate-600 whitespace-nowrap">
-                      <div className="flex items-center gap-1">
-                        <Phone className="h-3 w-3" />
-                        {student.phoneNumber || "-"}
-                      </div>
+                      {isQuickEditMode ? (
+                        <Input
+                          className="h-8 w-36 bg-white"
+                          value={rowEdits?.phoneNum ?? (student.phoneNumber || "")}
+                          onChange={(e) => handleFieldEdit(student.id, "phoneNum", e.target.value)}
+                          placeholder="07XXXXXXXX"
+                        />
+                      ) : (
+                        <div className="flex items-center gap-1">
+                          <Phone className="h-3 w-3" />
+                          {student.phoneNumber || "-"}
+                        </div>
+                      )}
                     </td>
+                    {isQuickEditMode && (
+                      <td className="px-6 py-4 text-sm whitespace-nowrap">
+                        <Select
+                          value={rowEdits?.status ?? student.status ?? "active"}
+                          onValueChange={(val) => handleFieldEdit(student.id, "status", val)}
+                        >
+                          <SelectTrigger className="h-8 w-28 bg-white">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="active">Active</SelectItem>
+                            <SelectItem value="inactive">Inactive</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </td>
+                    )}
                     <td className="px-6 py-4 text-sm text-slate-600 whitespace-nowrap">
                       <div className="flex items-center gap-1">
                         <Calendar className="h-3 w-3" />
@@ -353,7 +473,8 @@ export function StudentListView({
                       </DropdownMenu>
                     </td>
                   </tr>
-                ))}
+                  )
+                })}
               </tbody>
             </table>
           </div>

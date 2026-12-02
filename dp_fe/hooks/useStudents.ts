@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { studentsService } from "@/services/students.service"
 import { qk } from "@/lib/queryKeys"
 import type { CreateStudentPayload, UpdateStudentPayload } from "@/services/students.service"
@@ -18,6 +18,7 @@ export function useStudents(params: {
     queryKey: [qk.students.all, params],
     queryFn: () => studentsService.list(params),
     staleTime: 60_000,
+    placeholderData: keepPreviousData,
   })
 }
 
@@ -44,6 +45,7 @@ export function useStudent360(studentId: string, year?: number) {
     queryKey: qk.students.view360(studentId, year),
     queryFn: () => studentsService.get360(studentId, year),
     enabled: !!studentId,
+    staleTime: 2 * 60 * 1000,
   })
 }
 

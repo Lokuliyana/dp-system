@@ -8,7 +8,6 @@ interface AttendanceStat {
   gradeName?: string // We might need to map gradeId to name
   present: number
   absent: number
-  late: number
   total: number
 }
 
@@ -23,14 +22,12 @@ export function AttendanceMobileView({ stats, grades }: AttendanceMobileViewProp
     const gradeRecords = stats.filter(s => s.gradeId === grade.id)
     const present = gradeRecords.reduce((acc, curr) => acc + curr.present, 0)
     const absent = gradeRecords.reduce((acc, curr) => acc + curr.absent, 0)
-    const late = gradeRecords.reduce((acc, curr) => acc + curr.late, 0)
     const total = gradeRecords.reduce((acc, curr) => acc + curr.total, 0) // This might be sum of daily totals, so if range > 1 day, it's total student-days.
     
     return {
       ...grade,
       present,
       absent,
-      late,
       total,
       percentage: total > 0 ? Math.round((present / total) * 100) : 0
     }
@@ -58,7 +55,7 @@ export function AttendanceMobileView({ stats, grades }: AttendanceMobileViewProp
                 <Progress value={grade.percentage} className="h-2" />
               </div>
               
-              <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="grid grid-cols-2 gap-2 text-center">
                 <div className="bg-green-50 p-2 rounded-md">
                   <div className="text-xl font-bold text-green-700">{grade.present}</div>
                   <div className="text-xs text-green-600">Present</div>
@@ -66,10 +63,6 @@ export function AttendanceMobileView({ stats, grades }: AttendanceMobileViewProp
                 <div className="bg-red-50 p-2 rounded-md">
                   <div className="text-xl font-bold text-red-700">{grade.absent}</div>
                   <div className="text-xs text-red-600">Absent</div>
-                </div>
-                <div className="bg-yellow-50 p-2 rounded-md">
-                  <div className="text-xl font-bold text-yellow-700">{grade.late}</div>
-                  <div className="text-xs text-yellow-600">Late</div>
                 </div>
               </div>
             </div>

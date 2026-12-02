@@ -52,7 +52,7 @@ export function BasicInfoSection({ student, onSave, onChange }: BasicInfoSection
       {/* Personal Information */}
       <Card className="border-none shadow-sm ring-1 ring-slate-100 overflow-hidden bg-white">
         <CardHeader className="bg-slate-50/50 border-b border-slate-100 py-4 px-6 flex flex-row items-center justify-between space-y-0">
-          <CardTitle className="text-sm font-black uppercase tracking-widest text-slate-800">Critical Personal Data</CardTitle>
+          <CardTitle className="text-sm font-bold text-slate-800">Personal Details</CardTitle>
           <div className="flex items-center gap-2">
             <Badge 
               variant={student.status === "inactive" ? "destructive" : "default"}

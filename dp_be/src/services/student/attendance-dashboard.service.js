@@ -25,7 +25,6 @@ exports.getAttendanceDashboardStats = async ({ schoolId, startDate, endDate }) =
         _id: '$date',
         present: { $sum: { $cond: [{ $eq: ['$status', 'present'] }, 1, 0] } },
         absent: { $sum: { $cond: [{ $eq: ['$status', 'absent'] }, 1, 0] } },
-        late: { $sum: { $cond: [{ $eq: ['$status', 'late'] }, 1, 0] } },
         total: { $sum: 1 }
       }
     },
@@ -35,7 +34,6 @@ exports.getAttendanceDashboardStats = async ({ schoolId, startDate, endDate }) =
         date: '$_id',
         present: 1,
         absent: 1,
-        late: 1,
         total: 1,
         rate: { 
           $cond: [{ $eq: ['$total', 0] }, 0, { $multiply: [{ $divide: ['$present', '$total'] }, 100] }] 

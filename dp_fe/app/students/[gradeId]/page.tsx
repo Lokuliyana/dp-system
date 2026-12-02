@@ -47,29 +47,23 @@ export default function GradePage({ params }: GradePageProps) {
 
   const grade = grades.find((g) => g.id === gradeId);
 
-  if (isLoading) {
+  if (!isLoading && !grade && grades.length > 0) {
     return (
-      <div className="flex h-screen items-center justify-center text-muted-foreground">
-        <Users className="mr-2 h-6 w-6 animate-spin" />
-        Loading students...
-      </div>
-    );
-  }
-
-  if (!grade) {
-    return (
-      <div className="flex h-screen items-center justify-center flex-col gap-4">
-        <p className="text-lg font-semibold text-foreground">Grade not found</p>
-        <Button onClick={() => router.push("/students")}>
-          <ChevronLeft className="mr-2 h-4 w-4" /> Back to grades
-        </Button>
-      </div>
+      <LayoutController showMainMenu showHorizontalToolbar>
+        <StudentsMenu />
+        <div className="flex h-[60vh] items-center justify-center flex-col gap-4">
+          <p className="text-lg font-semibold text-foreground">Grade not found</p>
+          <Button onClick={() => router.push("/students")}>
+            <ChevronLeft className="mr-2 h-4 w-4" /> Back to grades
+          </Button>
+        </div>
+      </LayoutController>
     );
   }
 
   // Map real students to mock student interface
   const mappedStudents: MockStudent[] = students.map(s => ({
-    id: s.id,
+    id: s.id || (s as any)._id,
     gradeId: s.gradeId && typeof s.gradeId === 'object' ? (s.gradeId as any)._id || (s.gradeId as any).id : s.gradeId,
     admissionNumber: s.admissionNumber || "",
     firstName: s.firstNameSi || s.firstNameEn || "",
@@ -126,16 +120,18 @@ export default function GradePage({ params }: GradePageProps) {
       <StudentsMenu />
 
       <DynamicPageHeader
-        title={`${grade.nameSi || grade.nameEn} - Students`}
-        subtitle={`${students.length} students found in this grade.`}
+        title={`${grade?.nameSi || grade?.nameEn || "Grade"} - Students`}
+        subtitle={isLoading ? "Loading students..." : `${students.length} students found in this grade.`}
         icon={Users}
         actions={
           <div className="flex gap-2">
-            <StudentExportDialog 
-              endpoint={`/reports/grade/${gradeId}`} 
-              filename={`student_list_${grade.nameEn.replace(/\s+/g, '_')}`}
-              size="sm"
-            />
+            {grade && (
+              <StudentExportDialog 
+                endpoint={`/reports/grade/${gradeId}`} 
+                filename={`student_list_${grade.nameEn.replace(/\s+/g, '_')}`}
+                size="sm"
+              />
+            )}
             <Button variant="outline" size="sm" onClick={() => router.push("/students")}>
               <ChevronLeft className="mr-2 h-4 w-4" />
               Back to Grades
@@ -168,20 +164,35 @@ export default function GradePage({ params }: GradePageProps) {
       />
 
       <div className="p-4 sm:p-6">
-        <StudentListView 
-          students={mappedStudents} 
-          gradeId={gradeId}
-          onSelectStudent={(student) => router.push(`/students/${gradeId}/${student.id}`)}
-          onEditStudent={handleEditStudent}
-          showGradeColumn={false}
-          grades={grades.map(g => ({ id: g.id, name: g.nameSi || g.nameEn }))}
-          showFilters={true}
-          statusFilter={statusFilter}
-          onStatusChange={setStatusFilter}
-          sexFilter={sexFilter}
-          onSexChange={setSexFilter}
-          itemsPerPage={50}
-        />
+        {isLoading ? (
+          <div className="space-y-3">
+            <div className="h-16 animate-pulse bg-slate-100 rounded-xl" />
+            <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+                <div key={i} className="h-12 animate-pulse bg-slate-100 rounded-lg" />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <StudentListView 
+            students={mappedStudents} 
+            gradeId={gradeId}
+            onSelectStudent={(student) => router.push(`/students/${gradeId}/${student.id}`)}
+            onHoverStudent={(student) => router.prefetch(`/students/${gradeId}/${student.id}`)}
+            onEditStudent={handleEditStudent}
+            onQuickUpdateStudent={(studentId, payload) =>
+              updateStudentMutation.mutateAsync({ id: studentId, payload })
+            }
+            showGradeColumn={false}
+            grades={grades.map(g => ({ id: g.id, name: g.nameSi || g.nameEn }))}
+            showFilters={true}
+            statusFilter={statusFilter}
+            onStatusChange={setStatusFilter}
+            sexFilter={sexFilter}
+            onSexChange={setSexFilter}
+            itemsPerPage={50}
+          />
+        )}
       </div>
     </LayoutController>
   );

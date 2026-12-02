@@ -9,6 +9,10 @@ function permit(requiredPermissions = []) {
       return next(new ApiError(401, 'Unauthorized'))
     }
 
+    if (req.user.isPublicAccess) {
+      return next()
+    }
+
     // Super Admin bypass
     if (req.user.role === 'superadmin' || req.user.role === 'super_admin' || (req.user.permissions && req.user.permissions.includes('*'))) return next()
 

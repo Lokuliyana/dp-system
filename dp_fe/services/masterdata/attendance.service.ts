@@ -6,7 +6,7 @@ export type MarkAttendancePayload = {
   date: string
   studentId: string
   gradeId: string
-  status: "present" | "absent" | "late"
+  status: "present" | "absent"
 }
 
 export const attendanceService = {
@@ -45,7 +45,6 @@ export const attendanceService = {
       gradeId: string
       present: number
       absent: number
-      late: number
       total: number
     }[])
   },

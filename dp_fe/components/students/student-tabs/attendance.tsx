@@ -9,14 +9,14 @@ import type { Student } from "@/lib/school-data"
 
 interface AttendanceRecord {
   date: string
-  status: "present" | "absent" | "late"
+  status: "present" | "absent"
   remarks?: string
 }
 
 export function StudentAttendanceTab({ student }: { student: Student }) {
   const { data: attendanceRecords = [], isLoading } = useAttendanceByStudent(student.id || (student as any)._id)
 
-  const [filterStatus, setFilterStatus] = useState<"all" | "present" | "absent" | "late">("all")
+  const [filterStatus, setFilterStatus] = useState<"all" | "present" | "absent">("all")
   const [monthFilter, setMonthFilter] = useState<string>("")
 
   const statistics = useMemo(() => {
@@ -26,7 +26,6 @@ export function StudentAttendanceTab({ student }: { student: Student }) {
     const total = attendanceRecords.length
     const present = attendanceRecords.filter((r) => r.status === "present").length
     const absent = attendanceRecords.filter((r) => r.status === "absent").length
-    const late = attendanceRecords.filter((r) => r.status === "late").length
 
     const attendancePercentage = total > 0 ? Math.round((present / total) * 100) : 0
     const lastAbsentDate = attendanceRecords.filter((r) => r.status === "absent").slice(-1)[0]?.date
@@ -39,7 +38,6 @@ export function StudentAttendanceTab({ student }: { student: Student }) {
       total,
       present,
       absent,
-      late,
       attendancePercentage,
       lastAbsentDate,
       consecutivePresent: consecutivePresent === -1 ? attendanceRecords.length : consecutivePresent,
@@ -67,8 +65,6 @@ export function StudentAttendanceTab({ student }: { student: Student }) {
         return "bg-green-50 border-green-200 text-green-700"
       case "absent":
         return "bg-red-50 border-red-200 text-red-700"
-      case "late":
-        return "bg-blue-50 border-blue-200 text-blue-700"
       default:
         return "bg-slate-50 border-slate-200"
     }
@@ -80,14 +76,12 @@ export function StudentAttendanceTab({ student }: { student: Student }) {
         return <CheckCircle className="h-4 w-4 text-green-600" />
       case "absent":
         return <XCircle className="h-4 w-4 text-red-600" />
-      case "late":
-        return <AlertCircle className="h-4 w-4 text-blue-600" />
     }
   }
 
   return (
     <div className="space-y-6 max-w-5xl">
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card>
           <CardContent className="pt-6">
             <div className="space-y-2">
@@ -123,19 +117,6 @@ export function StudentAttendanceTab({ student }: { student: Student }) {
                 Absent
               </p>
               <p className="text-3xl font-bold text-red-600">{statistics.absent}</p>
-              <p className="text-xs text-slate-500">Total days</p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="pt-6">
-            <div className="space-y-2">
-              <p className="text-sm text-slate-600 flex items-center gap-1">
-                <AlertCircle className="h-4 w-4 text-blue-600" />
-                Late
-              </p>
-              <p className="text-3xl font-bold text-blue-600">{statistics.late}</p>
               <p className="text-xs text-slate-500">Total days</p>
             </div>
           </CardContent>
@@ -190,7 +171,6 @@ export function StudentAttendanceTab({ student }: { student: Student }) {
                   <SelectItem value="all">All Status</SelectItem>
                   <SelectItem value="present">Present</SelectItem>
                   <SelectItem value="absent">Absent</SelectItem>
-                  <SelectItem value="late">Late</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -243,7 +223,6 @@ export function StudentAttendanceTab({ student }: { student: Student }) {
                   <th className="px-4 py-3 text-left font-semibold whitespace-nowrap">Month</th>
                   <th className="px-4 py-3 text-center font-semibold whitespace-nowrap">Present</th>
                   <th className="px-4 py-3 text-center font-semibold whitespace-nowrap">Absent</th>
-                  <th className="px-4 py-3 text-center font-semibold whitespace-nowrap">Late</th>
                   <th className="px-4 py-3 text-center font-semibold whitespace-nowrap">Total</th>
                   <th className="px-4 py-3 text-center font-semibold whitespace-nowrap">Rate %</th>
                 </tr>
@@ -252,8 +231,7 @@ export function StudentAttendanceTab({ student }: { student: Student }) {
                 {groupedByMonth.map(({ month, records }) => {
                     const present = records.filter((r) => r.status === "present").length
                   const absent = records.filter((r) => r.status === "absent").length
-                  const late = records.filter((r) => r.status === "late").length
-                  const total = present + absent + late
+                  const total = present + absent
                   const rate = total > 0 ? Math.round((present / total) * 100) : 0
 
                   return (
@@ -263,7 +241,6 @@ export function StudentAttendanceTab({ student }: { student: Student }) {
                       </td>
                       <td className="px-4 py-3 text-center text-green-600 font-medium">{present}</td>
                       <td className="px-4 py-3 text-center text-red-600 font-medium">{absent}</td>
-                      <td className="px-4 py-3 text-center text-blue-600 font-medium">{late}</td>
                       <td className="px-4 py-3 text-center font-medium">{total}</td>
                       <td
                         className={`px-4 py-3 text-center font-bold ${rate >= 80 ? "text-green-600" : "text-orange-600"}`}

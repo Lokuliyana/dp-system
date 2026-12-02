@@ -133,7 +133,10 @@
     background: oklch(0.65 0.02 240 / 0.6);
   }
 
-  /* Safe area padding for mobile bottom nav */
+  /* Safe area padding for mobile header and bottom nav */
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
   .pb-safe {
     padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
   }
@@ -143,8 +146,24 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html,
+  body {
+    overscroll-behavior: none;
+    overflow-x: hidden;
+  }
   body {
     @apply bg-background text-foreground antialiased;
+  }
+  /* Prevent double-tap zoom and iOS Safari input auto-zoom on mobile */
+  @media (max-width: 767px) {
+    html {
+      touch-action: manipulation;
+    }
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
   }
   /* Better focus rings */
   :focus-visible {

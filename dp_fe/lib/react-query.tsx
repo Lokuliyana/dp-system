@@ -6,6 +6,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 const client = new QueryClient({
   defaultOptions: {
     queries: {
+      staleTime: 2 * 60 * 1000, // 2 minutes — avoid refetching on every route switch
+      gcTime: 10 * 60 * 1000,
       retry: 1,
       refetchOnWindowFocus: false,
     },

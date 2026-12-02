@@ -7,14 +7,14 @@ exports.markAttendanceSchema = z.object({
     date: z.coerce.date(),
     studentId: objectId,
     gradeId: objectId,
-    status: z.enum(['present', 'absent', 'late']),
+    status: z.enum(['present', 'absent']),
   }),
 })
 
 exports.updateAttendanceSchema = z.object({
   params: z.object({ id: objectId }),
   body: z.object({
-    status: z.enum(['present', 'absent', 'late']),
+    status: z.enum(['present', 'absent']),
   }),
 })
 

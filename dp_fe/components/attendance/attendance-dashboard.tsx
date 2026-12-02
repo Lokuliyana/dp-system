@@ -30,10 +30,9 @@ export function AttendanceDashboard() {
     (acc, curr) => ({
       present: acc.present + curr.present,
       absent: acc.absent + curr.absent,
-      late: acc.late + curr.late,
       total: acc.total + curr.total,
     }),
-    { present: 0, absent: 0, late: 0, total: 0 }
+    { present: 0, absent: 0, total: 0 }
   )
 
   const attendanceRate = totalStats.total > 0 
@@ -55,7 +54,7 @@ export function AttendanceDashboard() {
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Present</CardTitle>
@@ -77,18 +76,6 @@ export function AttendanceDashboard() {
             <div className="text-2xl font-bold">{totalStats.absent}</div>
             <p className="text-xs text-muted-foreground">
               Students absent
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Late</CardTitle>
-            <Clock className="h-4 w-4 text-yellow-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{totalStats.late}</div>
-            <p className="text-xs text-muted-foreground">
-              Students late
             </p>
           </CardContent>
         </Card>
@@ -122,22 +109,18 @@ export function AttendanceDashboard() {
                 const gradeRecords = stats.filter(s => s.gradeId === grade.id)
                 const present = gradeRecords.reduce((acc, curr) => acc + curr.present, 0)
                 const absent = gradeRecords.reduce((acc, curr) => acc + curr.absent, 0)
-                const late = gradeRecords.reduce((acc, curr) => acc + curr.late, 0)
                 const total = gradeRecords.reduce((acc, curr) => acc + curr.total, 0)
                 const percentage = total > 0 ? Math.round((present / total) * 100) : 0
 
                 return (
                   <div key={grade.id} className="flex items-center">
                     <div className="w-[100px] font-medium">{grade.nameSi}</div>
-                    <div className="flex-1 grid grid-cols-4 gap-4 items-center">
+                    <div className="flex-1 grid grid-cols-3 gap-4 items-center">
                       <div className="text-sm text-muted-foreground">
                         Present: <span className="font-medium text-foreground">{present}</span>
                       </div>
                       <div className="text-sm text-muted-foreground">
                         Absent: <span className="font-medium text-foreground">{absent}</span>
-                      </div>
-                      <div className="text-sm text-muted-foreground">
-                        Late: <span className="font-medium text-foreground">{late}</span>
                       </div>
                       <div className="text-right font-bold">
                         {percentage}%

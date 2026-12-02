@@ -4,6 +4,28 @@ const ApiError = require('../utils/apiError')
 
 const PUBLIC_PATHS = [`${env.apiPrefix}/app-users/login`, `${env.apiPrefix}/app-users/refresh`]
 
+function isPublicMobileEndpoint(req) {
+  const p = req.path || ''
+  const m = req.method
+  if (m === 'GET') {
+    return (
+      p === `${env.apiPrefix}/grades` ||
+      p === `${env.apiPrefix}/students` ||
+      p === `${env.apiPrefix}/students/by-grade` ||
+      /^\/api\/v1\/students\/[^/]+\/360$/.test(p) ||
+      p.startsWith(`${env.apiPrefix}/students/`) && p.endsWith('/360') ||
+      p === `${env.apiPrefix}/schools/config` ||
+      p === `${env.apiPrefix}/organization-calendar` ||
+      p === `${env.apiPrefix}/attendance/by-date` ||
+      p === `${env.apiPrefix}/attendance/stats`
+    )
+  }
+  if (m === 'POST' && p === `${env.apiPrefix}/attendance`) return true
+  if (m === 'PATCH' && p.startsWith(`${env.apiPrefix}/attendance/`)) return true
+  if (m === 'DELETE' && p.startsWith(`${env.apiPrefix}/attendance/`)) return true
+  return false
+}
+
 module.exports = async (req, _res, next) => {
   // Always ignore preflight
   if (req.method === 'OPTIONS') return next()
@@ -17,6 +39,17 @@ module.exports = async (req, _res, next) => {
   const header = req.headers.authorization
 
   if (!header?.startsWith('Bearer ')) {
+    if (isPublicMobileEndpoint(req)) {
+      const School = require('../models/system/school.model')
+      const school = await School.findOne().select('_id').lean()
+      req.user = {
+        id: null,
+        schoolId: school?._id || null,
+        isPublicAccess: true,
+        permissions: [],
+      }
+      return next()
+    }
     return next(new ApiError(401, 'Authorization token required'))
   }
 

@@ -240,8 +240,8 @@ export function RolesAndActivitiesTab({ data }: RolesAndActivitiesTabProps) {
           {/* Club Memberships Ledger */}
           <Card className="border-none shadow-none ring-1 ring-slate-100 bg-white overflow-hidden rounded-xl">
              <CardHeader className="bg-slate-50/50 border-b border-slate-100 py-3 px-5">
-                <CardTitle className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 flex items-center gap-2">
-                  <Users className="h-3.5 w-3.5" /> Institutional Clubs
+                <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-2">
+                  <Users className="h-3.5 w-3.5" /> Club Memberships
                 </CardTitle>
              </CardHeader>
              <CardContent className="p-0">

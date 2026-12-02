@@ -47,6 +47,9 @@ axiosInstance.interceptors.response.use(
         const refreshToken = localStorage.getItem("refreshToken");
         if (!refreshToken) {
           localStorage.clear();
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(new Event("auth:unauthorized"));
+          }
           return Promise.reject(err);
         }
 
@@ -62,6 +65,9 @@ axiosInstance.interceptors.response.use(
         return axiosInstance(original);
       } catch (refreshErr) {
         localStorage.clear();
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("auth:unauthorized"));
+        }
         return Promise.reject(refreshErr);
       } finally {
         isRefreshing = false;

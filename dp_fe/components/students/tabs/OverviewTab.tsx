@@ -101,8 +101,8 @@ export function OverviewTab({ data }: OverviewProps) {
         <div className="lg:col-span-2 space-y-6">
           <Card className="border-none shadow-none ring-1 ring-slate-100 overflow-hidden bg-white rounded-xl">
             <CardHeader className="bg-slate-50/50 border-b border-slate-100 py-3 px-5">
-              <CardTitle className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 flex items-center gap-2">
-                <Shield className="h-3.5 w-3.5" /> Institutional Metadata & Roles
+              <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-2">
+                <Shield className="h-3.5 w-3.5" /> School Roles & House
               </CardTitle>
             </CardHeader>
             <CardContent className="p-6">

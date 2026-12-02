@@ -14,7 +14,6 @@ import { Button } from "@/components/ui/button";
 import {
   LayoutController,
   DynamicPageHeader,
-  VerticalToolbar,
 } from "@/components/layout/dynamic";
 import { StudentsMenu } from "@/components/students/students-menu";
 
@@ -62,22 +61,42 @@ export default function StudentDetailPage({ params }: StudentPageProps) {
 
   if (isLoading) {
     return (
-      <div className="flex h-screen items-center justify-center text-muted-foreground">
-        <Users className="mr-2 h-6 w-6 animate-spin" />
-        Loading student profile...
-      </div>
+      <LayoutController showMainMenu showHorizontalToolbar>
+        <StudentsMenu />
+        <DynamicPageHeader
+          title="Student Profile"
+          subtitle={`Grade: ${grade?.nameSi || grade?.nameEn || "Loading..."}`}
+          icon={Users}
+          actions={
+            <Button variant="outline" size="sm" onClick={() => router.push(`/students/${gradeId}`)}>
+              <ChevronLeft className="mr-2 h-4 w-4" />
+              Back
+            </Button>
+          }
+        />
+        <div className="p-6 space-y-6">
+          <div className="h-32 animate-pulse bg-white rounded-xl border border-slate-200" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="h-48 animate-pulse bg-white rounded-xl border border-slate-200" />
+            <div className="h-48 animate-pulse bg-white rounded-xl border border-slate-200" />
+          </div>
+        </div>
+      </LayoutController>
     );
   }
 
   if (!student360 || !student360.student) {
     return (
-      <div className="flex h-screen items-center justify-center flex-col gap-4">
-        <p className="text-lg font-semibold">Student not found</p>
-        <Button onClick={() => router.push(`/students/${gradeId}`)}>
-          <ChevronLeft className="mr-2 h-4 w-4" />
-          Back to student list
-        </Button>
-      </div>
+      <LayoutController showMainMenu showHorizontalToolbar>
+        <StudentsMenu />
+        <div className="flex h-[60vh] items-center justify-center flex-col gap-4">
+          <p className="text-lg font-semibold">Student not found</p>
+          <Button onClick={() => router.push(`/students/${gradeId}`)}>
+            <ChevronLeft className="mr-2 h-4 w-4" />
+            Back to student list
+          </Button>
+        </div>
+      </LayoutController>
     );
   }
 
@@ -130,8 +149,22 @@ export default function StudentDetailPage({ params }: StudentPageProps) {
     }
   };
 
+  const profileTabs: {
+    id: typeof activeTab;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }[] = [
+    { id: "basic", label: "Basic Info", icon: User },
+    { id: "overview", label: "Overview", icon: LayoutDashboard },
+    { id: "attendance", label: "Attendance", icon: Calendar },
+    { id: "exams", label: "Exam Marks", icon: GraduationCap },
+    { id: "notes", label: "Notes", icon: FileText },
+    { id: "talents", label: "Talents", icon: Star },
+    { id: "roles", label: "House & Clubs", icon: Trophy },
+  ];
+
   return (
-    <LayoutController showMainMenu showHorizontalToolbar showVerticalToolbar>
+    <LayoutController showMainMenu showHorizontalToolbar>
       <StudentsMenu />
 
       <DynamicPageHeader
@@ -166,82 +199,40 @@ export default function StudentDetailPage({ params }: StudentPageProps) {
         }
       />
 
-      <VerticalToolbar>
-        <Button
-          variant="ghost"
-          size="icon"
-          title="Basic Info"
-          onClick={() => setActiveTab("basic")}
-          className={cn(activeTab === "basic" ? "text-purple-600 bg-purple-50" : "text-slate-500")}
-        >
-          <User className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          title="Attendance"
-          onClick={() => setActiveTab("attendance")}
-          className={cn(activeTab === "attendance" ? "text-purple-600 bg-purple-50" : "text-slate-500")}
-        >
-          <Calendar className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          title="Examinations"
-          onClick={() => setActiveTab("exams")}
-          className={cn(activeTab === "exams" ? "text-purple-600 bg-purple-50" : "text-slate-500")}
-        >
-          <GraduationCap className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          title="Notes"
-          onClick={() => setActiveTab("notes")}
-          className={cn(activeTab === "notes" ? "text-purple-600 bg-purple-50" : "text-slate-500")}
-        >
-          <FileText className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          title="Talents"
-          onClick={() => setActiveTab("talents")}
-          className={cn(activeTab === "talents" ? "text-purple-600 bg-purple-50" : "text-slate-500")}
-        >
-          <Star className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          title="Roles & Activities"
-          onClick={() => setActiveTab("roles")}
-          className={cn(activeTab === "roles" ? "text-purple-600 bg-purple-50" : "text-slate-500")}
-        >
-          <Trophy className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          title="Overview"
-          onClick={() => setActiveTab("overview")}
-          className={cn(activeTab === "overview" ? "text-purple-600 bg-purple-50" : "text-slate-500")}
-        >
-          <LayoutDashboard className="h-4 w-4" />
-        </Button>
-      </VerticalToolbar>
-
-      <div className="p-6 space-y-8">
+      <div className="p-4 md:p-6 space-y-6">
         <StudentSummaryHeader 
           student={{ ...student, ...formData } as Student} 
-          gradeName={grade?.nameEn || grade?.nameSi}
+          gradeName={grade?.nameSi || grade?.nameEn}
           onUpdate={(updated) => {
             setFormData(prev => ({ ...prev, ...updated }));
-            // We still trigger the save for immediate photo update if StudentAvatar does it,
-            // but here we just update the local state to stay in sync.
           }}
         />
+
+        {/* Labeled Profile Tabs (replaces icon-only vertical strip) */}
+        <div className="border-b border-slate-200 bg-white rounded-t-xl px-2 pt-2">
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+            {profileTabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={cn(
+                    "flex items-center gap-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 transition-colors rounded-t-lg",
+                    isActive
+                      ? "border-primary text-primary bg-primary/5 font-semibold"
+                      : "border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                  )}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         <div className="pt-2">
           {activeTab === "overview" && <OverviewTab data={student360} />}

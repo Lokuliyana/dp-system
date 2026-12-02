@@ -99,7 +99,7 @@ export function TalentsSection({ data, onAddTalent, onRemoveTalent }: TalentsSec
             </div>
 
             <div className="md:col-span-2 space-y-2">
-              <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Institutional Recognition</label>
+              <label className="text-xs font-semibold text-slate-600">Recognition Level</label>
               <Select
                 value={formData.level}
                 onValueChange={(val) => setFormData((p) => ({ ...p, level: val }))}
@@ -145,7 +145,7 @@ export function TalentsSection({ data, onAddTalent, onRemoveTalent }: TalentsSec
          <div className="space-y-4">
             <div className="flex items-center justify-between px-2">
                <div className="flex items-center gap-3">
-                  <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none">Talent Ledger</h3>
+                  <h3 className="text-xs font-bold text-slate-600 uppercase tracking-wider leading-none">Recorded Talents</h3>
                   <Badge className="bg-slate-100 text-slate-500 border-none font-black h-4 text-[8px] uppercase">{talents.length} Entries</Badge>
                </div>
                
