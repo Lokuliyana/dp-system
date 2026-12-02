@@ -129,7 +129,7 @@ export function MobileMarkAttendance({
     <div className="flex flex-col min-h-full w-full max-w-full min-w-0 overflow-x-hidden bg-slate-50">
       {/* Sticky Grade + Action Bar */}
       <div className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur-md px-3 pt-2.5 pb-2.5 space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
@@ -139,7 +139,7 @@ export function MobileMarkAttendance({
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <h1 className="text-sm font-bold text-slate-900 truncate">
                 {selectedGrade?.nameEn || selectedGrade?.nameSi || "Grade"}
               </h1>
@@ -154,7 +154,7 @@ export function MobileMarkAttendance({
               size="sm"
               onClick={onMarkAllPresent}
               disabled={isBulkMarking || isLoadingStudents || students.length === 0}
-              className="h-9 rounded-xl px-3 text-xs font-bold gap-1.5 flex-shrink-0"
+              className="h-9 rounded-xl px-2.5 text-xs font-bold gap-1 flex-shrink-0 whitespace-nowrap"
             >
               {isBulkMarking ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -230,7 +230,7 @@ export function MobileMarkAttendance({
               <div
                 key={student.id}
                 className={cn(
-                  "flex items-center justify-between gap-2.5 rounded-2xl border bg-white p-3 shadow-2xs transition-colors",
+                  "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-2xl border bg-white p-3 shadow-2xs transition-colors",
                   status === "present"
                     ? "border-emerald-200 bg-emerald-50/20"
                     : status === "absent"
@@ -238,7 +238,7 @@ export function MobileMarkAttendance({
                       : "border-slate-200"
                 )}
               >
-                <div className="min-w-0 flex-1 overflow-hidden">
+                <div className="min-w-0 overflow-hidden">
                   <p className="text-sm font-bold text-slate-900 truncate leading-tight">
                     {displayName}
                   </p>
@@ -247,14 +247,14 @@ export function MobileMarkAttendance({
                   </p>
                 </div>
 
-                {/* 1-Tap Status Buttons */}
+                {/* 1-Tap Status Buttons - always fixed width, never shrink */}
                 <div className="flex items-center gap-1.5 flex-shrink-0">
                   <button
                     type="button"
                     disabled={!markingStatus.canMark}
                     onClick={() => onMark(student.id, "present")}
                     className={cn(
-                      "flex h-11 w-11 items-center justify-center rounded-xl text-sm font-bold transition-all active:scale-95 disabled:opacity-40",
+                      "flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl text-sm font-bold transition-all active:scale-95 disabled:opacity-40",
                       status === "present"
                         ? "bg-emerald-600 text-white shadow-xs"
                         : "bg-slate-100 text-slate-600"
@@ -268,7 +268,7 @@ export function MobileMarkAttendance({
                     disabled={!markingStatus.canMark}
                     onClick={() => onMark(student.id, "absent")}
                     className={cn(
-                      "flex h-11 w-11 items-center justify-center rounded-xl text-sm font-bold transition-all active:scale-95 disabled:opacity-40",
+                      "flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl text-sm font-bold transition-all active:scale-95 disabled:opacity-40",
                       status === "absent"
                         ? "bg-rose-600 text-white shadow-xs"
                         : "bg-slate-100 text-slate-600"

@@ -99,38 +99,50 @@ export function AppShell({ children }: AppShellProps) {
     return <>{children}</>;
   }
 
+  if (isMobile) {
+    return (
+      <div className="flex flex-col h-[100dvh] w-full max-w-[100vw] overflow-hidden bg-slate-50">
+        <MobileHeader />
+        <main className="flex-1 min-h-0 min-w-0 w-full max-w-full overflow-y-auto overflow-x-hidden overscroll-y-contain pb-[72px]">
+          {!showLoginModal ? children : null}
+        </main>
+        <MobileBottomNav />
+        <LoginModal
+          isOpen={showLoginModal}
+          onSuccess={() => {
+            setShowLoginModal(false);
+            queryClient.invalidateQueries();
+            refetch();
+            if (pathname === "/" || pathname === "/login") {
+              router.replace("/dashboard");
+            }
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
     <SidebarProvider defaultOpen>
       {/* Desktop Sidebar */}
-      {!isMobile && <MainNavigation />}
+      <MainNavigation />
 
       {/* Main area */}
       <SidebarInset className="flex flex-col h-[100dvh] w-full max-w-full min-w-0 overflow-hidden">
         {/* Desktop Header */}
-        {!isMobile && (
-          <header className="flex h-11 flex-shrink-0 items-center gap-3 border-b border-slate-200/80 bg-white px-3 sticky top-0 z-30">
-            <SidebarTrigger className="h-7 w-7 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors" />
-            <div className="h-4 w-px bg-slate-200" />
-            <div className="flex-1" />
-            <div className="flex items-center gap-2">
-              <UserNav />
-            </div>
-          </header>
-        )}
-
-        {/* Mobile Header */}
-        {isMobile && <MobileHeader />}
+        <header className="flex h-11 flex-shrink-0 items-center gap-3 border-b border-slate-200/80 bg-white px-3 sticky top-0 z-30">
+          <SidebarTrigger className="h-7 w-7 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors" />
+          <div className="h-4 w-px bg-slate-200" />
+          <div className="flex-1" />
+          <div className="flex items-center gap-2">
+            <UserNav />
+          </div>
+        </header>
 
         {/* Scrollable content area — don't mount pages until authenticated to prevent 401 storms */}
-        <main className={cn(
-          "flex-1 bg-slate-50 min-h-0 min-w-0 flex flex-col w-full max-w-full",
-          isMobile ? "overflow-y-auto overflow-x-hidden overscroll-y-contain pb-[65px]" : "overflow-hidden"
-        )}>
+        <main className="flex-1 bg-slate-50 min-h-0 min-w-0 flex flex-col w-full max-w-full overflow-hidden">
           {!showLoginModal ? children : null}
         </main>
-
-        {/* Mobile Bottom Navigation */}
-        {isMobile && <MobileBottomNav />}
       </SidebarInset>
 
       <LoginModal
